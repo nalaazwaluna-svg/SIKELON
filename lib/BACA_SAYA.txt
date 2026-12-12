@@ -1,0 +1,2 @@
+Letakkan berkas MySQL Connector/J di folder ini dengan nama mysql-connector-j.jar.
+Berkas jar tidak disimpan di Git (lihat .gitignore).

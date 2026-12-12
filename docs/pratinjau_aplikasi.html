@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau SIKELON (mockup, bukan aplikasi Java)</title>
+<style>
+:root{--page:#fafaf7;--surface-2:#fff;--bg-neutral:#f1efe8;--border:#d3d1c7;--border-strong:#b4b2a9;--text:#2c2c2a;--text-secondary:#5f5e5a;--text-danger:#a32d2d;--bg-success:#eaf3de;--text-success:#27500a;--bg-warning:#faeeda;--text-warning:#633806;--bg-danger:#fcebeb;--text-danger2:#791f1f}
+@media (prefers-color-scheme:dark){:root{--page:#1f1e1d;--surface-2:#2a2927;--bg-neutral:#353430;--border:#4a4945;--border-strong:#66655f;--text:#f1efe8;--text-secondary:#b4b2a9;--text-danger:#f09595;--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-danger:#791f1f;--text-danger2:#f7c1c1}}
+body{margin:0;padding:1rem;background:var(--page);color:var(--text);font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:14px}
+.wrap{max-width:760px;margin:0 auto}
+.note{font-size:12px;color:var(--text-secondary);margin:0 0 1rem}
+.win{border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-2);overflow:hidden;margin:0 0 1rem}
+.tb{background:var(--bg-neutral);padding:6px 10px;font-size:12px;color:var(--text-secondary);border-bottom:1px solid var(--border)}
+.bar{display:flex;gap:6px;padding:8px 10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.bar input,.bar select,.bar button{font:inherit;padding:4px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);color:var(--text)}
+.bar input[type=text]{width:130px}
+.sc{overflow-x:auto}
+.sc table{width:100%;min-width:560px;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.sc th,.sc td{padding:5px 8px;text-align:left;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc th{background:var(--bg-neutral);font-weight:600}
+.chip{font-size:11px;padding:1px 6px;border-radius:4px}
+.ok{background:var(--bg-success);color:var(--text-success)}
+.wr{background:var(--bg-warning);color:var(--text-warning)}
+.bd{background:var(--bg-danger);color:var(--text-danger2)}
+.st{padding:6px 10px;font-size:12px;color:var(--text-secondary);border-top:1px solid var(--border);background:var(--bg-neutral)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="note">Mockup tampilan SIKELON dengan data dari sql/data_contoh.sql. Ini bukan aplikasi Java: tombol Tambah, Ubah, dan Hapus hanya hiasan. Aturan diskon (grosir 10% mulai 10 buah, member 5%) hanya asumsi.</p>
+<div class="win">
+<div class="tb">SIKELON, Sistem Kasir dan Stok Toko Kelontong</div>
+<div class="bar"><span>Cari</span><input type="text" id="q" placeholder="nama atau kode"><button type="button">Tambah</button><button type="button">Ubah</button><button type="button">Hapus</button><button type="button" id="reset">Muat Ulang</button></div>
+<div class="sc"><table><colgroup><col style="width:70px"><col style="width:170px"><col style="width:80px"><col style="width:90px"><col style="width:50px"><col style="width:100px"><col style="width:150px"></colgroup><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Harga</th><th>Stok</th><th>Kedaluwarsa</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="st" id="sb"></div>
+</div>
+<div class="win">
+<div class="tb">SIKELON, Kasir</div>
+<div class="bar"><select id="brg"></select><input type="number" id="qty" value="1" min="1" style="width:70px"><select id="jh"><option value="ECER">Eceran</option><option value="GROSIR">Grosir</option><option value="MEMBER">Member</option></select><button type="button" id="add">Tambah ke nota</button><button type="button" id="clr">Kosongkan</button><span id="err" style="font-size:13px;color:var(--text-danger)"></span></div>
+<div class="sc"><table><colgroup><col style="width:200px"><col style="width:70px"><col style="width:120px"><col style="width:130px"></colgroup><thead><tr><th>Barang</th><th>Jumlah</th><th>Harga satuan</th><th>Subtotal</th></tr></thead><tbody id="nt"></tbody></table></div>
+<div class="st" id="tot"></div>
+</div>
+</div>
+<script>
+var D=[["BRG-001","Indomie Goreng","MAKANAN",3500,120,24,"2027-03-15"],["BRG-002","Mie Sedaap Soto","MAKANAN",3300,80,24,"2027-02-20"],["BRG-003","Teh Botol 450 ml","MAKANAN",5000,48,12,"2027-01-10"],["BRG-004","Air Mineral 600 ml","MAKANAN",3000,96,24,"2027-06-30"],["BRG-005","Beras Premium 5 kg","MAKANAN",72000,15,5,"2027-05-01"],["BRG-006","Minyak Goreng 1 L","MAKANAN",18000,30,10,"2027-04-12"],["BRG-007","Gula Pasir 1 kg","MAKANAN",16000,5,5,"2027-08-01"],["BRG-008","Roti Tawar","MAKANAN",15000,6,5,"2026-11-25"],["BRG-009","Susu Kental Manis","MAKANAN",12000,0,6,"2027-02-05"],["BRG-010","Paracetamol 500 mg strip","OBAT",4000,40,10,"2027-09-01"],["BRG-011","Antasida strip","OBAT",3500,25,10,"2026-10-30"],["BRG-012","Sabun Mandi Batang","UMUM",4000,60,20,null],["BRG-013","Deterjen Bubuk 800 g","UMUM",14000,20,8,null],["BRG-014","Sikat Gigi","UMUM",7000,35,10,null]];
+var T=new Date("2026-11-21");
+var fmt=function(n){return "Rp "+Math.round(n).toLocaleString("id-ID")};
+function st(r){var e=r[6]?new Date(r[6]):null;if(e&&e<T)return["Kedaluwarsa","bd"];if(r[4]===0)return["Habis","bd"];if(r[4]<=r[5])return["Stok menipis","wr"];if(e&&(e-T)/864e5<=7)return["Hampir kedaluwarsa","wr"];return["Siap dijual","ok"]}
+function draw(){var k=document.getElementById("q").value.toLowerCase();var h="",n=0,m=0,x=0;D.forEach(function(r){var s=st(r);if(s[1]!=="ok"){if(s[0]==="Kedaluwarsa")x++;else m++}if(k&&r[0].toLowerCase().indexOf(k)<0&&r[1].toLowerCase().indexOf(k)<0)return;n++;h+="<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+fmt(r[3])+"</td><td>"+r[4]+"</td><td>"+(r[6]||"-")+"</td><td><span class='chip "+s[1]+"'>"+s[0]+"</span></td></tr>"});document.getElementById("tb").innerHTML=h;document.getElementById("sb").textContent="Menampilkan "+n+" dari "+D.length+" barang. Perlu perhatian: "+m+" menipis atau habis, "+x+" kedaluwarsa."}
+document.getElementById("q").oninput=draw;document.getElementById("reset").onclick=function(){document.getElementById("q").value="";draw()};draw();
+var sel=document.getElementById("brg");D.forEach(function(r){var s=st(r);if(s[0]==="Kedaluwarsa"||r[4]===0)return;var o=document.createElement("option");o.value=r[0];o.textContent=r[1]+" ("+fmt(r[3])+")";sel.appendChild(o)});
+var L=[];var NM={ECER:"HargaEcer",GROSIR:"HargaGrosir",MEMBER:"HargaMember"};
+function unit(h,j,q){if(j==="GROSIR"&&q>=10)return h*0.9;if(j==="MEMBER")return h*0.95;return h}
+function nota(){var j=document.getElementById("jh").value,t=0,h="";L.forEach(function(l){var u=unit(l.h,j,l.q);t+=u*l.q;h+="<tr><td>"+l.n+"</td><td>"+l.q+"</td><td>"+fmt(u)+"</td><td>"+fmt(u*l.q)+"</td></tr>"});if(!h)h="<tr><td colspan='4' style='color:var(--text-secondary)'>Nota masih kosong.</td></tr>";document.getElementById("nt").innerHTML=h;document.getElementById("tot").textContent="Total: "+fmt(t)+"   |   Strategi harga: "+NM[j]}
+document.getElementById("jh").onchange=nota;
+document.getElementById("qty").oninput=function(){document.getElementById("err").textContent=""};
+document.getElementById("add").onclick=function(){var e=document.getElementById("err"),q=Number(document.getElementById("qty").value);var r=D.filter(function(x){return x[0]===sel.value})[0];if(!r){e.textContent="Pilih barang dulu.";return}if(!Number.isInteger(q)||q<1){e.textContent="Jumlah harus berupa angka bulat, contoh 3.";return}var l=L.filter(function(x){return x.k===r[0]})[0];var sdh=l?l.q:0;if(sdh+q>r[4]){e.textContent="Stok "+r[1]+" hanya "+r[4]+".";return}e.textContent="";if(l)l.q+=q;else L.push({k:r[0],n:r[1],h:r[3],q:q});nota()};
+document.getElementById("clr").onclick=function(){L=[];document.getElementById("err").textContent="";nota()};
+nota();
+</script>
+</body>
+</html>
